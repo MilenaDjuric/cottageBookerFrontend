@@ -1,0 +1,366 @@
+<div class="container-fluid owner-theme">
+  <!-- Header -->
+  <div class="row">
+    <div class="col-12">
+      <div class="cottagebooker-header p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h2 class="mb-0">CottageBooker - Panel vlasnika vikendica</h2>
+          <div class="d-flex gap-2">
+            <span>Dobrodošli, {{korisnik.ime}} {{korisnik.prezime}}</span>
+            <button class="btn btn-outline-light" (click)="logout()">Odjavi se</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="row">
+    <div class="col-12">
+      <ul class="nav nav-pills nav-fill mb-4">
+        <li class="nav-item">
+          <button class="nav-link" 
+                  [class.active]="activeTab === 'profile'" 
+                  (click)="setActiveTab('profile')">
+            Profil
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" 
+                  [class.active]="activeTab === 'rezervacije'" 
+                  (click)="setActiveTab('rezervacije')">
+            Rezervacije
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" 
+                  [class.active]="activeTab === 'vikendice'" 
+                  (click)="setActiveTab('vikendice')">
+            Moje vikendice
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Profile Tab -->
+  <div *ngIf="activeTab === 'profile'" class="row">
+    <div class="col-12">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card border-olive">
+            <div class="card-body text-center bg-beige">
+              <img [src]="korisnik.profilSlika || '/assets/default-profile.png'" 
+                   class="rounded-circle mb-3" alt="Profil" 
+                   style="width: 160px; height: 160px; object-fit: cover;">
+              <div *ngIf="editing">
+                <input type="file" class="form-control" (change)="onFileSelected($event)">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card border-olive">
+            <div class="card-body bg-beige">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Korisničko ime</label>
+                  <input class="form-control" [value]="korisnik.korisnickoIme" disabled>
+                </div>
+                <div class="col-md-6" *ngIf="!editing">
+                  <label class="form-label">E-mail</label>
+                  <input class="form-control" [value]="korisnik.email" disabled>
+                </div>
+                <div class="col-md-6" *ngIf="editing">
+                  <label class="form-label">E-mail</label>
+                  <input class="form-control" [(ngModel)]="korisnik.email" name="email">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Ime</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.ime" name="ime">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Prezime</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.prezime" name="prezime">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Adresa</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.adresa" name="adresa">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Kontakt telefon</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.kontaktTelefon" name="telefon">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Broj kartice</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.brojKartice" name="brojKartice">
+                </div>
+              </div>
+              <div class="mt-3 d-flex gap-2 flex-wrap">
+                <button class="btn btn-olive" *ngIf="!editing" (click)="toggleEdit()">
+                  Izmeni
+                </button>
+                <button class="btn btn-outline-olive" *ngIf="!editing" (click)="goToChangePassword()">
+                  Promena lozinke
+                </button>
+                <button class="btn btn-olive" *ngIf="editing" (click)="save()" [disabled]="loading">
+                  <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                  Sačuvaj
+                </button>
+                <button class="btn btn-outline-secondary" *ngIf="editing" (click)="toggleEdit()" [disabled]="loading">
+                  Otkaži
+                </button>
+                <div class="text-danger" *ngIf="message">{{message}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reservations Tab -->
+  <div *ngIf="activeTab === 'rezervacije'" class="row">
+    <div class="col-12">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Rezervacije na čekanju</h3>
+        </div>
+        <div class="card-body bg-beige">
+          
+          <div *ngIf="reservationsLoading" class="text-center">
+            <div class="spinner-border text-olive" role="status">
+              <span class="visually-hidden">Učitavanje...</span>
+            </div>
+          </div>
+          
+          <div *ngIf="!reservationsLoading && reservations.length === 0" class="text-center text-muted">
+            <p>Nemate rezervacija na čekanju.</p>
+          </div>
+          
+          <div *ngIf="!reservationsLoading && reservations.length > 0" class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-olive">
+                <tr>
+                  <th>Datum rezervacije</th>
+                  <th>Vikendica</th>
+                  <th>Turista</th>
+                  <th>Datum početka</th>
+                  <th>Datum kraja</th>
+                  <th>Broj osoba</th>
+                  <th>Ukupna cena</th>
+                  <th>Dodatni zahtevi</th>
+                  <th>Akcije</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let reservation of reservations">
+                  <td>{{formatDateTime(reservation.datumRezervacije)}}</td>
+                  <td>{{reservation.vikendicaNaziv}} (ID: {{reservation.vikendicaId}})</td>
+                  <td>{{reservation.turistaIme}} {{reservation.turistaPrezime}}</td>
+                  <td>{{formatDate(reservation.datumPocetka)}}</td>
+                  <td>{{formatDate(reservation.datumKraja)}}</td>
+                  <td>{{reservation.brojOdraslih + reservation.brojDece}} ({{reservation.brojOdraslih}} odraslih, {{reservation.brojDece}} dece)</td>
+                  <td>{{reservation.ukupnaCena}} EUR</td>
+                  <td>
+                    <span *ngIf="reservation.dodatniZahtevi" class="text-muted">
+                      {{reservation.dodatniZahtevi.length > 50 ? reservation.dodatniZahtevi.substring(0, 50) + '...' : reservation.dodatniZahtevi}}
+                    </span>
+                    <span *ngIf="!reservation.dodatniZahtevi" class="text-muted">-</span>
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-success" (click)="acceptReservation(reservation)">
+                        Prihvati
+                      </button>
+                      <button class="btn btn-sm btn-danger" (click)="showRejectionForm(reservation)">
+                        Odbij
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cottages Tab -->
+  <div *ngIf="activeTab === 'vikendice'" class="row">
+    <div class="col-12">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white d-flex justify-content-between align-items-center">
+          <h3 class="mb-0">Moje vikendice</h3>
+          <button class="btn btn-outline-beige" (click)="showAddCottage()">
+            Dodaj vikendicu
+          </button>
+        </div>
+        <div class="card-body bg-beige">
+          
+          <div *ngIf="cottagesLoading" class="text-center">
+            <div class="spinner-border text-olive" role="status">
+              <span class="visually-hidden">Učitavanje...</span>
+            </div>
+          </div>
+          
+          <div *ngIf="!cottagesLoading && cottages.length === 0" class="text-center text-muted">
+            <p>Nemate dodanih vikendica.</p>
+            <button class="btn btn-olive" (click)="showAddCottage()">
+              Dodajte svoju prvu vikendicu
+            </button>
+          </div>
+          
+          <div *ngIf="!cottagesLoading && cottages.length > 0" class="row g-3">
+            <div class="col-md-6 col-lg-4" *ngFor="let cottage of cottages">
+              <div class="card border-olive h-100">
+                <div class="card-body">
+                  <!-- Cottage Images -->
+                  <div *ngIf="cottage.images && cottage.images.length > 0" class="mb-3">
+                    <div class="row g-2">
+                      <div class="col-6" *ngFor="let image of cottage.images.slice(0, 2)">
+                        <img [src]="getCottageImageUrl(image.putanja)" 
+                             class="img-fluid rounded" 
+                             style="height: 80px; object-fit: cover; width: 100%;"
+                             alt="Cottage image">
+                      </div>
+                    </div>
+                    <small class="text-muted" *ngIf="cottage.images.length > 2">
+                      +{{cottage.images.length - 2}} više slika
+                    </small>
+                  </div>
+                  <div *ngIf="!cottage.images || cottage.images.length === 0" class="mb-3">
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 80px;">
+                      <small class="text-muted">Nema slika</small>
+                    </div>
+                  </div>
+                  
+                  <h5 class="card-title text-olive">{{cottage.naziv}}</h5>
+                  <p class="card-text">
+                    <strong>Mesto:</strong> {{cottage.mesto}}<br>
+                    <strong>Telefon:</strong> {{cottage.telefon}}<br>
+                    <strong>Usluge:</strong> {{cottage.usluge.length > 100 ? cottage.usluge.substring(0, 100) + '...' : cottage.usluge}}
+                  </p>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-olive" (click)="showEditCottage(cottage)">
+                      Izmeni
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="deleteCottage(cottage)">
+                      Obriši
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Cottage Form -->
+  <div *ngIf="showAddCottageForm || showEditCottageForm" class="modal show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-olive text-white">
+          <h5 class="modal-title">
+            {{showAddCottageForm ? 'Dodaj novu vikendicu' : 'Izmeni vikendicu'}}
+          </h5>
+        </div>
+        <div class="modal-body">
+          <form>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="naziv" class="form-label">Naziv vikendice <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="naziv" [(ngModel)]="newCottage.naziv" name="naziv" required>
+              </div>
+              <div class="col-md-6">
+                <label for="mesto" class="form-label">Mesto <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="mesto" [(ngModel)]="newCottage.mesto" name="mesto" required>
+              </div>
+              <div class="col-12">
+                <label for="usluge" class="form-label">Usluge <span class="text-danger">*</span></label>
+                <textarea class="form-control" id="usluge" rows="3" [(ngModel)]="newCottage.usluge" name="usluge" required></textarea>
+              </div>
+              <div class="col-md-6">
+                <label for="telefon" class="form-label">Telefon <span class="text-danger">*</span></label>
+                <input type="tel" class="form-control" id="telefon" [(ngModel)]="newCottage.telefon" name="telefon" required>
+              </div>
+              <div class="col-md-6">
+                <label for="latitude" class="form-label">Latitude <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="latitude" [(ngModel)]="newCottage.latitude" name="latitude" step="0.00000001" required>
+              </div>
+              <div class="col-md-6">
+                <label for="longitude" class="form-label">Longitude <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" id="longitude" [(ngModel)]="newCottage.longitude" name="longitude" step="0.00000001" required>
+              </div>
+              <div class="col-12">
+                <label for="images" class="form-label">Slike vikendice</label>
+                <input type="file" class="form-control" [id]="fileInputId" (change)="onCottageImagesSelected($event)" multiple accept="image/*">
+                <div class="form-text">Možete odabrati više slika odjednom</div>
+                
+                <!-- Image Previews -->
+                <div *ngIf="cottageImagePreviews.length > 0" class="mt-3">
+                  <h6>Odabrane slike:</h6>
+                  <div class="row g-2">
+                    <div class="col-md-3 col-sm-4 col-6" *ngFor="let preview of cottageImagePreviews">
+                      <img [src]="preview" class="img-fluid rounded" style="height: 80px; object-fit: cover; width: 100%;" alt="Preview">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="hideCottageForms()">Otkaži</button>
+          <button type="button" class="btn btn-olive" (click)="saveCottage()" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            {{showAddCottageForm ? 'Dodaj' : 'Sačuvaj izmene'}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rejection Modal -->
+  <div *ngIf="selectedReservation" class="modal show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-olive text-white">
+          <h5 class="modal-title">Odbijanje rezervacije</h5>
+        </div>
+        <div class="modal-body">
+          <p>Rezervacija za vikendicu <strong>{{selectedReservation.vikendicaNaziv}} (ID: {{selectedReservation.vikendicaId}})</strong></p>
+          <p>Turista: <strong>{{selectedReservation.turistaIme}} {{selectedReservation.turistaPrezime}}</strong></p>
+          <p>Datum: <strong>{{formatDate(selectedReservation.datumPocetka)}} - {{formatDate(selectedReservation.datumKraja)}}</strong></p>
+          
+          <div class="mb-3">
+            <label for="rejectionComment" class="form-label">Razlog odbijanja <span class="text-danger">*</span></label>
+            <textarea class="form-control" 
+                      id="rejectionComment" 
+                      rows="4" 
+                      [(ngModel)]="rejectionComment" 
+                      placeholder="Unesite razlog odbijanja rezervacije..."
+                      maxlength="500"></textarea>
+            <div class="form-text">{{rejectionComment.length}}/500 karaktera</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="hideRejectionForm()">Otkaži</button>
+          <button type="button" class="btn btn-danger" (click)="rejectReservation(selectedReservation)">
+            Odbij rezervaciju
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="cottagebooker-footer">
+    <p class="mb-0">&copy; 2025 CottageBooker. All rights reserved.</p>
+  </div>
+</div>

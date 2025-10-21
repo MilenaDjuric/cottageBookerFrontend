@@ -1,0 +1,350 @@
+<div class="container-fluid tourist-theme">
+  <!-- Header with logout and back buttons -->
+  <div class="row cottagebooker-header p-3 mb-4 rounded-3 shadow-sm">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="mb-1">CottageBooker - Dobrodošli, {{korisnik.ime}} {{korisnik.prezime}}</h1>
+        <p class="mb-0">Turista panel</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-light" (click)="router.navigate(['/neregistrovani'])">Nazad</button>
+        <button class="btn btn-outline-light" (click)="logout()">Izlogujte se</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <ul class="nav nav-pills nav-fill">
+        <li class="nav-item">
+          <button class="nav-link" 
+                  [class.active]="activeTab === 'profile'"
+                  (click)="setActiveTab('profile')">
+            Profil
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" 
+                  [class.active]="activeTab === 'vikendice'"
+                  (click)="setActiveTab('vikendice')">
+            Vikendice
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" 
+                  [class.active]="activeTab === 'rezervacije'"
+                  (click)="setActiveTab('rezervacije')">
+            Rezervacije
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Profile Tab -->
+  <div *ngIf="activeTab === 'profile'" class="row">
+    <div class="col-12">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card border-olive">
+            <div class="card-body text-center bg-beige">
+              <img [src]="korisnik.profilSlika || '/assets/default-profile.png'" 
+                   class="rounded-circle mb-3" alt="Profil" 
+                   style="width: 160px; height: 160px; object-fit: cover;">
+              <div *ngIf="editing">
+                <input type="file" class="form-control" (change)="onFileSelected($event)">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card border-olive">
+            <div class="card-body bg-beige">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Korisničko ime</label>
+                  <input class="form-control" [value]="korisnik.korisnickoIme" disabled>
+                </div>
+                <div class="col-md-6" *ngIf="!editing">
+                  <label class="form-label">E-mail</label>
+                  <input class="form-control" [value]="korisnik.email" disabled>
+                </div>
+                <div class="col-md-6" *ngIf="editing">
+                  <label class="form-label">E-mail</label>
+                  <input class="form-control" [(ngModel)]="korisnik.email" name="email">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Ime</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.ime" name="ime">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Prezime</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.prezime" name="prezime">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Adresa</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.adresa" name="adresa">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Kontakt telefon</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.kontaktTelefon" name="telefon">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Broj kartice</label>
+                  <input class="form-control" [readonly]="!editing" [(ngModel)]="korisnik.brojKartice" name="brojKartice">
+                </div>
+              </div>
+              <div class="mt-3 d-flex gap-2 flex-wrap">
+                <button class="btn btn-olive" *ngIf="!editing" (click)="toggleEdit()">
+                  Izmeni
+                </button>
+                <button class="btn btn-outline-olive" *ngIf="!editing" (click)="goToChangePassword()">
+                  Promena lozinke
+                </button>
+                <button class="btn btn-olive" *ngIf="editing" (click)="save()" [disabled]="loading">
+                  <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                  Sačuvaj
+                </button>
+                <button class="btn btn-outline-secondary" *ngIf="editing" (click)="toggleEdit()" [disabled]="loading">
+                  Otkaži
+                </button>
+                <div class="text-danger" *ngIf="message">{{message}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cottages Tab -->
+  <div *ngIf="activeTab === 'vikendice'" class="row">
+    <div class="col-12">
+      <h2 class="text-center mb-4 text-olive">Pretraga vikendica</h2>
+      
+      <!-- Search Form -->
+      <div class="card mb-4 border-olive shadow-sm">
+        <div class="card-body bg-beige">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="searchNaziv" class="form-label">Naziv vikendice</label>
+              <input type="text" class="form-control" id="searchNaziv" 
+                     [(ngModel)]="searchNaziv" placeholder="Unesite naziv...">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="searchMesto" class="form-label">Mesto</label>
+              <input type="text" class="form-control" id="searchMesto" 
+                     [(ngModel)]="searchMesto" placeholder="Unesite mesto...">
+            </div>
+            <div class="col-md-4 mb-3 d-flex align-items-end">
+              <div class="btn-group w-100">
+                <button class="btn btn-olive" (click)="onCottageSearch()" [disabled]="cottagesLoading">
+                  <span *ngIf="cottagesLoading" class="spinner-border spinner-border-sm me-2"></span>
+                  Pretraži
+                </button>
+                <button class="btn btn-mint" (click)="clearCottageSearch()">Obriši</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cottages Table -->
+      <div class="card border-olive">
+        <div class="card-body bg-beige">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-success table-olive">
+                <tr>
+                  <th (click)="onCottageSort('naziv')" style="cursor: pointer;">
+                    Naziv {{getSortIcon('naziv')}}
+                  </th>
+                  <th (click)="onCottageSort('mesto')" style="cursor: pointer;">
+                    Mesto {{getSortIcon('mesto')}}
+                  </th>
+                  <th>Usluge</th>
+                  <th>Telefon</th>
+                  <th>Prosečna ocena</th>
+                  <th>Broj ocena</th>
+                  <th>Akcija</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cottage of cottages">
+                  <td>
+                    <a href="#" (click)="viewCottageDetails(cottage.id); $event.preventDefault()" 
+                       class="text-olive fw-bold">
+                      {{cottage.naziv}}
+                    </a>
+                  </td>
+                  <td>{{cottage.mesto}}</td>
+                  <td>{{cottage.usluge}}</td>
+                  <td>{{cottage.telefon}}</td>
+                  <td>
+                    <span class="text-warning">{{getStars(cottage.prosecnaOcena)}}</span>
+                    <span class="ms-2">{{cottage.prosecnaOcena | number:'1.2-2'}}</span>
+                  </td>
+                  <td>{{cottage.brojOcena}}</td>
+                  <td>
+                    <button class="btn btn-sm btn-mint" (click)="viewCottageDetails(cottage.id)">
+                      Detalji
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="cottages.length === 0 && !cottagesLoading">
+                  <td colspan="7" class="text-center text-muted">
+                    Nema rezultata pretrage
+                  </td>
+                </tr>
+                <tr *ngIf="cottagesLoading">
+                  <td colspan="7" class="text-center">
+                    <div class="spinner-border" role="status">
+                      <span class="visually-hidden">Učitavanje...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reservations Tab -->
+  <div *ngIf="activeTab === 'rezervacije'" class="row">
+    <div class="col-12">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Moje rezervacije</h3>
+        </div>
+        <div class="card-body bg-beige">
+          
+          <!-- Current Reservations -->
+          <div class="mb-5">
+            <h4 class="text-olive mb-3">Trenutne rezervacije</h4>
+            <div *ngIf="reservationsLoading" class="text-center">
+              <div class="spinner-border text-olive" role="status">
+                <span class="visually-hidden">Učitavanje...</span>
+              </div>
+            </div>
+            
+            <div *ngIf="!reservationsLoading && currentReservations.length === 0" class="text-center text-muted">
+              <p>Nemate trenutnih rezervacija.</p>
+            </div>
+            
+            <div *ngIf="!reservationsLoading && currentReservations.length > 0" class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-olive">
+                  <tr>
+                    <th>Datum početka</th>
+                    <th>Datum kraja</th>
+                    <th>Vikendica</th>
+                    <th>Lokacija</th>
+                    <th>Status</th>
+                    <th>Akcije</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let reservation of currentReservations">
+                    <td>{{formatDate(reservation.datumPocetka)}}</td>
+                    <td>{{formatDate(reservation.datumKraja)}}</td>
+                    <td>{{reservation.vikendicaNaziv}}</td>
+                    <td>{{reservation.vikendicaMesto}}</td>
+                    <td>{{reservation.status}}</td>
+                    <td>
+                      <button *ngIf="canCancelReservation(reservation)"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="cancelReservation(reservation)">
+                        Otkaži
+                      </button>
+                      <span *ngIf="!canCancelReservation(reservation) && reservation.status === 'na_cekanju'" class="text-muted">
+                        Ne može se otkazati
+                      </span>
+                      <span *ngIf="reservation.status === 'prihvacena'" class="text-muted">
+                        Prihvaćena
+                      </span>
+                      <span *ngIf="reservation.status === 'odbijena'" class="text-muted">
+                        Odbijena
+                      </span>
+                      <span *ngIf="reservation.status === 'otkazana'" class="text-muted">
+                        Otkazana
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Archived Reservations -->
+          <div>
+            <h4 class="text-olive mb-3">Arhiva rezervacija</h4>
+            
+            <div *ngIf="!reservationsLoading && archivedReservations.length === 0" class="text-center text-muted">
+              <p>Nemate arhiviranih rezervacija.</p>
+            </div>
+            
+            <div *ngIf="!reservationsLoading && archivedReservations.length > 0" class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-olive">
+                  <tr>
+                    <th>Datum početka</th>
+                    <th>Vikendica</th>
+                    <th>Komentar</th>
+                    <th>Ocena</th>
+                    <th>Akcije</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let reservation of archivedReservations">
+                    <td>{{formatDate(reservation.datumPocetka)}}</td>
+                    <td>{{reservation.vikendicaNaziv}}</td>
+                    <td>
+                      <span *ngIf="reservation.komentar" class="text-muted">
+                        {{reservation.komentar.length > 50 ? reservation.komentar.substring(0, 50) + '...' : reservation.komentar}}
+                      </span>
+                      <span *ngIf="!reservation.komentar" class="text-muted">-</span>
+                    </td>
+                    <td>
+                      <span *ngIf="reservation.ocena" class="text-warning">
+                        {{getStars(reservation.ocena)}}
+                      </span>
+                      <span *ngIf="!reservation.ocena" class="text-muted">-</span>
+                    </td>
+                    <td>
+                      <button *ngIf="!reservation.komentar || !reservation.ocena"
+                              class="btn btn-sm btn-olive"
+                              (click)="showRatingFormForReservation(reservation)">
+                        Oceni
+                      </button>
+                      <span *ngIf="reservation.komentar && reservation.ocena" class="text-muted">
+                        Ocenjeno
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Form Modal -->
+  <app-rating-form 
+    *ngIf="showRatingForm && selectedReservation"
+    [reservationId]="selectedReservation.id"
+    [cottageName]="selectedReservation.vikendicaNaziv"
+    [cottageId]="selectedReservation.vikendicaId"
+    (submitted)="onRatingSubmitted($event)"
+    (cancelled)="hideRatingForm()">
+  </app-rating-form>
+
+  <!-- Footer -->
+  <div class="cottagebooker-footer">
+    <p class="mb-0">&copy; 2025 CottageBooker. All rights reserved.</p>
+  </div>
+</div>

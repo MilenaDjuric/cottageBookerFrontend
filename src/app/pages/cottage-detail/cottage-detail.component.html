@@ -1,0 +1,186 @@
+<div class="container-fluid cottage-detail-theme">
+  <!-- Header -->
+  <div class="row header-bg text-white p-3 mb-4 rounded-3 shadow-sm">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="mb-1">{{cottage?.naziv || 'Učitavanje...'}}</h1>
+        <p class="mb-0 text-beige-200">{{cottage?.mesto || ''}}</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline-light" (click)="goBack()">Nazad</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="row">
+    <div class="col-12 text-center">
+      <div class="spinner-border text-olive" role="status">
+        <span class="visually-hidden">Učitavanje...</span>
+      </div>
+      <p class="mt-3 text-olive">Učitavanje detalja vikendice...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="row">
+    <div class="col-12">
+      <div class="alert alert-danger text-center">
+        {{errorMessage}}
+      </div>
+    </div>
+  </div>
+
+  <!-- Cottage Details -->
+  <div *ngIf="cottage && !loading" class="row g-4">
+    
+    <!-- Photo Gallery -->
+    <div class="col-12">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Galerija slika</h3>
+        </div>
+        <div class="card-body bg-beige">
+          <div class="row g-3" *ngIf="images.length > 0">
+            <div class="col-md-4" *ngFor="let image of images">
+              <div class="card">
+                <img [src]="getImageUrl(image.path)" 
+                     class="card-img-top" 
+                     [alt]="image.caption"
+                     style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                  <p class="card-text text-center">{{image.caption}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="images.length === 0" class="text-center text-muted">
+            <p>Nema dostupnih slika za ovu vikendicu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basic Information -->
+    <div class="col-md-6">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Osnovne informacije</h3>
+        </div>
+        <div class="card-body bg-beige">
+          <div class="row g-3">
+            <div class="col-12">
+              <strong>Naziv:</strong> {{cottage.naziv}}
+            </div>
+            <div class="col-12">
+              <strong>Lokacija:</strong> {{cottage.mesto}}
+            </div>
+            <div class="col-12">
+              <strong>Telefon:</strong> {{cottage.telefon}}
+            </div>
+            <div class="col-12">
+              <strong>Prosečna ocena:</strong> 
+              <span class="text-warning">{{getStars(cottage.prosecnaOcena)}}</span>
+              <span class="ms-2">{{cottage.prosecnaOcena | number:'1.2-2'}} ({{cottage.brojOcena}} ocena)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <div class="col-md-6">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Usluge</h3>
+        </div>
+        <div class="card-body bg-beige">
+          <p>{{cottage.usluge}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price List -->
+    <div class="col-md-6">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Cenovnik</h3>
+        </div>
+        <div class="card-body bg-beige">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-success">
+                <tr>
+                  <th>Period</th>
+                  <th>Cena po noćenju</th>
+                  <th>Opis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let price of pricing">
+                  <td>{{price.period}}</td>
+                  <td><strong>{{price.pricePerNight | currency:'EUR':'symbol':'1.2-2'}}</strong></td>
+                  <td>{{price.description}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="col-md-6">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Lokacija na mapi</h3>
+        </div>
+        <div class="card-body bg-beige p-0">
+          <div id="map" style="height: 300px; width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments and Ratings -->
+    <div class="col-12">
+      <div class="card border-olive">
+        <div class="card-header bg-olive text-white">
+          <h3 class="mb-0">Komentari i ocene</h3>
+        </div>
+        <div class="card-body bg-beige">
+          <div *ngIf="comments.length > 0">
+            <div class="row g-3">
+              <div class="col-12" *ngFor="let comment of comments">
+                <div class="card border-mint">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <h5 class="card-title mb-0">{{comment.touristName}}</h5>
+                      <small class="text-muted">{{comment.date}}</small>
+                    </div>
+                    <div class="mb-2">
+                      <span class="text-warning">{{getStars(comment.rating)}}</span>
+                      <span class="ms-2">{{comment.rating}}/5</span>
+                    </div>
+                    <p class="card-text">{{comment.comment}}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="comments.length === 0" class="text-center text-muted">
+            <p>Nema komentara za ovu vikendicu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Section -->
+    <div class="col-12">
+      <app-cottage-booking 
+        [cottage]="cottage" 
+        [cottageId]="cottageId"
+        (reservationCreated)="onReservationCreated()">
+      </app-cottage-booking>
+    </div>
+  </div>
+</div>

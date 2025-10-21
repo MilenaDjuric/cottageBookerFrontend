@@ -1,0 +1,279 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* CottageBooker Green Color Scheme */
+:root {
+  --primary-green: #1a3d1a;
+  --secondary-green: #2d5a27;
+  --light-green: #4a7c59;
+  --accent-green: #6b8e6b;
+  --background-green: #e8f5e8;
+  --text-dark: #1a3d1a;
+  --text-light: #ffffff;
+}
+
+/* Global styles for Angular 18.2.5 compatibility */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--background-green);
+}
+
+/* CottageBooker Branding */
+.cottagebooker-header {
+  background-color: var(--primary-green) !important;
+  color: var(--text-light) !important;
+}
+
+.cottagebooker-footer {
+  background-color: var(--primary-green) !important;
+  color: var(--text-light) !important;
+  text-align: center;
+  padding: 20px 0;
+  margin-top: 50px;
+}
+
+/* Green Button Styles */
+.btn-primary {
+  background-color: var(--primary-green) !important;
+  border-color: var(--primary-green) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-green) !important;
+  border-color: var(--primary-green) !important;
+  opacity: 0.9;
+}
+
+.btn-success {
+  background-color: var(--light-green) !important;
+  border-color: var(--light-green) !important;
+}
+
+.btn-success:hover {
+  background-color: var(--light-green) !important;
+  border-color: var(--light-green) !important;
+  opacity: 0.9;
+}
+
+/* Navigation Styles */
+.navbar-brand {
+  font-weight: bold;
+  color: var(--text-light) !important;
+}
+
+.nav-link {
+  color: var(--text-light) !important;
+}
+
+.nav-link:hover {
+  color: var(--accent-green) !important;
+}
+
+.nav-link.active {
+  color: var(--text-light) !important;
+  background-color: var(--secondary-green) !important;
+}
+
+/* Tab Navigation */
+.nav-tabs .nav-link {
+  color: var(--text-dark) !important;
+  background-color: var(--background-green) !important;
+  border-color: var(--light-green) !important;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--text-light) !important;
+  background-color: var(--primary-green) !important;
+  border-color: var(--primary-green) !important;
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--text-dark) !important;
+  background-color: var(--accent-green) !important;
+  border-color: var(--light-green) !important;
+}
+
+/* Form Styles */
+.form-control:focus {
+  border-color: var(--primary-green) !important;
+  box-shadow: 0 0 0 0.2rem rgba(45, 90, 39, 0.25) !important;
+}
+
+/* Alert Styles */
+.alert-success {
+  background-color: var(--accent-green) !important;
+  border-color: var(--light-green) !important;
+  color: var(--text-dark) !important;
+}
+
+.alert-danger {
+  background-color: #ffcccb !important;
+  border-color: #ff6b6b !important;
+  color: #8b0000 !important;
+}
+
+/* Card Styles */
+.card {
+  border-color: var(--light-green) !important;
+}
+
+.card-header {
+  background-color: var(--background-green) !important;
+  border-bottom-color: var(--light-green) !important;
+}
+
+/* Table Styles */
+.table-striped > tbody > tr:nth-of-type(odd) > td {
+  background-color: var(--background-green) !important;
+}
+
+.table-hover > tbody > tr:hover > td {
+  background-color: var(--accent-green) !important;
+}
+
+/* Modal Styles */
+.modal-header {
+  background-color: var(--primary-green) !important;
+  color: var(--text-light) !important;
+}
+
+.modal-footer {
+  background-color: var(--background-green) !important;
+}
+
+/* Badge Styles */
+.badge.bg-primary {
+  background-color: var(--primary-green) !important;
+}
+
+.badge.bg-success {
+  background-color: var(--light-green) !important;
+}
+
+.badge.bg-info {
+  background-color: var(--secondary-green) !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--accent-green) !important;
+  color: var(--text-dark) !important;
+}
+
+/* Remove hover effects that change text color */
+.btn:focus,
+.btn:active,
+.nav-link:focus,
+.nav-link:active,
+.dropdown-item:focus,
+.dropdown-item:active {
+  color: inherit !important;
+}
+
+/* Ensure text remains visible on hover */
+.btn:hover,
+.nav-link:hover,
+.dropdown-item:hover {
+  color: inherit !important;
+}
+
+/* Admin button visibility */
+.btn-sm {
+  min-width: 80px !important;
+  height: 36px !important;
+  padding: 0.375rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  margin: 2px !important;
+}
+
+.btn-sm i {
+  font-size: 0.875rem !important;
+}
+
+/* Ensure admin buttons are visible */
+.btn-outline-primary {
+  color: var(--primary-green) !important;
+  border-color: var(--primary-green) !important;
+}
+
+.btn-outline-primary:hover {
+  color: var(--text-light) !important;
+  background-color: var(--primary-green) !important;
+  border-color: var(--primary-green) !important;
+}
+
+.btn-outline-warning {
+  color: #856404 !important;
+  border-color: #ffeaa7 !important;
+}
+
+.btn-outline-warning:hover {
+  color: var(--text-dark) !important;
+  background-color: #ffeaa7 !important;
+  border-color: #ffeaa7 !important;
+}
+
+.btn-outline-danger {
+  color: #721c24 !important;
+  border-color: #f5c6cb !important;
+}
+
+.btn-outline-danger:hover {
+  color: var(--text-light) !important;
+  background-color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+
+/* Ensure proper spacing for Angular components */
+.container-fluid {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+/* Fix for Bootstrap compatibility with Angular 18 */
+.btn {
+  display: inline-block;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #212529;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  border-radius: 0.375rem;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+/* Ensure proper form styling */
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #212529;
+  background-color: #fff;
+  background-clip: padding-box;
+  border: 1px solid #ced4da;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 0.375rem;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}

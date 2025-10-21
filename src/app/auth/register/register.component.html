@@ -1,0 +1,110 @@
+<div class="container w-75 p-4 mx-auto mt-4 border rounded">
+  <h3 class="text-center mb-3">CottageBooker - Registracija</h3>
+
+  <form (ngSubmit)="register()" #f="ngForm" novalidate>
+    <div class="row g-2">
+
+      <!-- username / email -->
+      <div class="col-md-6">
+        <input name="korisnickoIme" class="form-control" placeholder="Korisničko ime" [(ngModel)]="korisnickoIme" required />
+      </div>
+      <div class="col-md-6">
+        <input name="email" class="form-control" placeholder="E-mail" [(ngModel)]="email" required />
+      </div>
+
+      <!-- TIP i POL u istom redu -->
+      <div class="col-md-6">
+        <label class="form-label mb-1">Tip korisnika</label>
+        <select name="tipKorisnika" class="form-select" [(ngModel)]="tipKorisnika" required>
+          <option value="turista">Turista</option>
+          <option value="vlasnik">Vlasnik</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label mb-1">Pol</label>
+        <select name="pol" class="form-select" [(ngModel)]="pol" required>
+          <option value="M">M</option>
+          <option value="Z">Ž</option>
+        </select>
+      </div>
+
+      <!-- Lozinke -->
+      <div class="col-md-6">
+        <input type="password" name="lozinka" class="form-control" placeholder="Lozinka" [(ngModel)]="lozinka" required />
+        <small class="text-muted">Lozinka: 6-10 char, počinje slovom, ≥1 veliko, ≥3 mala, ≥1 broj, ≥1 spec.</small>
+      </div>
+      <div class="col-md-6">
+        <input name="lozinkaPonovo" type="password" class="form-control" placeholder="Ponovite lozinku" [(ngModel)]="lozinkaPonovo" required />
+      </div>
+
+      <!-- Ime / Prezime -->
+      <div class="col-md-6">
+        <input name="ime" class="form-control" placeholder="Ime" [(ngModel)]="ime" required />
+      </div>
+      <div class="col-md-6">
+        <input name="prezime" class="form-control" placeholder="Prezime" [(ngModel)]="prezime" required />
+      </div>
+
+      <!-- Broj kartice — SAM u redu, sa desnim prikazom tipa kartice -->
+      <div class="col-12">
+        <label class="form-label mb-1">Broj kartice (opciono)</label>
+        <div class="input-group">
+          <input
+            name="brojKartice"
+            class="form-control"
+            placeholder="Broj kartice"
+            [(ngModel)]="brojKartice"
+            (input)="onCardInput($event)"
+            autocomplete="off"
+          />
+          <!-- prikaz tipa kartice desno -->
+          <span
+            class="input-group-text"
+            *ngIf="cardTypeLabel !== 'UNKNOWN'"
+            [ngClass]="{
+              'text-white bg-primary': cardTypeLabel === 'VISA',
+              'text-white bg-success': cardTypeLabel === 'MASTERCARD',
+              'text-white bg-danger': cardTypeLabel === 'DINERS',
+              'bg-secondary': cardTypeLabel === 'UNKNOWN'
+            }"
+            style="min-width:110px; justify-content:center;"
+          >
+            {{ cardTypeLabel }}
+          </span>
+        </div>
+        <small class="text-muted">Ako broj kartice prepoznamo, tip će se pojaviti desno.</small>
+      </div>
+
+      <!-- Adresa i Telefon u istom redu -->
+      <div class="col-md-6">
+        <input name="adresa" class="form-control" placeholder="Adresa (ulica, broj, mesto)" [(ngModel)]="adresa" required />
+      </div>
+      <div class="col-md-6">
+        <input name="kontaktTelefon" class="form-control" placeholder="Kontakt telefon" [(ngModel)]="kontaktTelefon" required />
+      </div>
+
+      <!-- Profilna slika -->
+      <div class="col-12">
+        <input type="file" accept="image/png, image/jpeg" (change)="selectFile($event)" class="form-control" />
+        <div *ngIf="profilSlikaBase64" class="mt-2">
+          <img [src]="profilSlikaBase64" style="max-width:150px; max-height:150px;" />
+        </div>
+        <small class="text-muted">Profilna slika (100x100 - 300x300 px, JPG/PNG)</small>
+      </div>
+
+      <div class="col-12 text-center mt-3">
+        <button class="btn btn-primary" type="submit">Registruj se</button>
+      </div>
+    </div>
+  </form>
+
+  <div *ngIf="serverMsg" class="alert" [ngClass]="{'alert-danger': statusCode===0,'alert-info': statusCode===1,'alert-success': statusCode===2}" style="margin-top:12px;">
+    {{ serverMsg }}
+  </div>
+
+  <!-- Footer -->
+  <div class="cottagebooker-footer mt-4">
+    <p class="mb-0">&copy; 2025 CottageBooker. All rights reserved.</p>
+  </div>
+</div>

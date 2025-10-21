@@ -1,0 +1,183 @@
+<div class="booking-container" *ngIf="cottage">
+  <div class="card border-olive">
+    <div class="card-header bg-olive text-white">
+      <h3 class="mb-0">Rezervacija vikendice: {{cottage.naziv}}</h3>
+    </div>
+    <div class="card-body bg-beige">
+      
+      <!-- Progress Steps -->
+      <div class="booking-steps mb-4">
+        <div class="step-indicator">
+          <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+            <span class="step-number">1</span>
+            <span class="step-label">Datum i gosti</span>
+          </div>
+          <div class="step-line" [class.completed]="currentStep > 1"></div>
+          <div class="step" [class.active]="currentStep >= 2">
+            <span class="step-number">2</span>
+            <span class="step-label">Plaćanje</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Date and Visitor Information -->
+      <div *ngIf="currentStep === 1" class="booking-step">
+        <h4 class="text-olive mb-4">{{getStepTitle()}}</h4>
+        
+        <div class="row g-3">
+          <!-- Date Selection -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Datum početka boravka</label>
+            <input type="date" 
+                   class="form-control" 
+                   [(ngModel)]="startDate"
+                   [min]="getTodayDate()"
+                   (ngModelChange)="onDateChange()">
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Datum kraja boravka</label>
+            <input type="date" 
+                   class="form-control" 
+                   [(ngModel)]="endDate"
+                   [min]="getMinEndDate()"
+                   (ngModelChange)="onDateChange()">
+          </div>
+
+          <!-- Time Selection -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Vreme dolaska (od 14:00)</label>
+            <input type="time" 
+                   class="form-control" 
+                   [(ngModel)]="startTime"
+                   min="14:00"
+                   max="23:59">
+            <small class="text-muted">Ulazak u vikendicu je moguć od 14:00</small>
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Vreme odlaska (do 10:00)</label>
+            <input type="time" 
+                   class="form-control" 
+                   [(ngModel)]="endTime"
+                   max="10:00">
+            <small class="text-muted">Izlazak iz vikendice je do 10:00</small>
+          </div>
+
+          <!-- Visitor Count -->
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Broj odraslih</label>
+            <input type="number" 
+                   class="form-control" 
+                   [(ngModel)]="adults"
+                   min="1" 
+                   max="8">
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Broj dece</label>
+            <input type="number" 
+                   class="form-control" 
+                   [(ngModel)]="children"
+                   min="0" 
+                   max="8">
+          </div>
+        </div>
+
+        <!-- Price Preview -->
+        <div *ngIf="startDate && endDate" class="price-preview mt-4 p-3 bg-light rounded">
+          <h5 class="text-olive">Pregled rezervacije:</h5>
+          <p><strong>Broj noćenja:</strong> {{numberOfNights}}</p>
+          <p><strong>Ukupna cena:</strong> <span class="text-success fw-bold">{{calculatedPrice | currency:'EUR':'symbol':'1.2-2'}}</span></p>
+        </div>
+      </div>
+
+      <!-- Step 2: Payment and Additional Requirements -->
+      <div *ngIf="currentStep === 2" class="booking-step">
+        <h4 class="text-olive mb-4">{{getStepTitle()}}</h4>
+        
+        <!-- Booking Summary -->
+        <div class="booking-summary mb-4 p-3 bg-light rounded">
+          <h5 class="text-olive">Pregled rezervacije</h5>
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Vikendica:</strong> {{cottage.naziv}}</p>
+              <p><strong>Lokacija:</strong> {{cottage.mesto}}</p>
+              <p><strong>Datum početka:</strong> {{formatDate(startDate)}}</p>
+              <p><strong>Datum kraja:</strong> {{formatDate(endDate)}}</p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Vreme dolaska:</strong> {{startTime}}</p>
+              <p><strong>Vreme odlaska:</strong> {{endTime}}</p>
+              <p><strong>Broj odraslih:</strong> {{adults}}</p>
+              <p><strong>Broj dece:</strong> {{children}}</p>
+            </div>
+          </div>
+          <hr>
+          <div class="text-center">
+            <h4 class="text-success">Ukupna cena: {{calculatedPrice | currency:'EUR':'symbol':'1.2-2'}}</h4>
+            <small class="text-muted">Za {{numberOfNights}} noćenja</small>
+          </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-bold">Broj kartice</label>
+            <input type="text" 
+                   class="form-control" 
+                   [(ngModel)]="cardNumber"
+                   placeholder="1234 5678 9012 3456"
+                   maxlength="19">
+            <small class="text-muted">Kartica će biti naplaćena nakon odobrenja rezervacije</small>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-bold">Dodatni zahtevi (opciono)</label>
+            <textarea class="form-control" 
+                      [(ngModel)]="additionalRequirements"
+                      rows="4" 
+                      maxlength="500"
+                      placeholder="Unesite dodatne zahteve ili napomene..."></textarea>
+            <small class="text-muted">{{additionalRequirements.length}}/500 karaktera</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error and Success Messages -->
+      <div *ngIf="errorMessage" class="alert alert-danger mt-3">
+        {{errorMessage}}
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success mt-3">
+        {{successMessage}}
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="booking-navigation mt-4 d-flex justify-content-between">
+        <button *ngIf="currentStep > 1" 
+                class="btn btn-outline-olive" 
+                (click)="previousStep()">
+          ← Nazad
+        </button>
+        
+        <div *ngIf="currentStep < totalSteps" class="ms-auto">
+          <button class="btn btn-olive" 
+                  (click)="nextStep()"
+                  [disabled]="loading">
+            Dalje →
+          </button>
+        </div>
+        
+        <div *ngIf="currentStep === totalSteps" class="ms-auto">
+          <button class="btn btn-success" 
+                  (click)="submitBooking()"
+                  [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            Potvrdi rezervaciju
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+.cottage-detail-theme {
+  --olive: #556b2f;
+  --olive-dark: #3e4e22;
+  --mint: #98c9a3;
+  --mint-light: #bfe3c8;
+  --beige: #f2e9e1;
+  --beige-200: #efe6dd;
+  --forest: #2f4f4f;
+}
+
+.header-bg {
+  background: linear-gradient(135deg, var(--olive) 0%, var(--forest) 100%);
+}
+
+.text-beige-200 { color: var(--beige-200); }
+.text-olive { color: var(--olive); }
+
+.bg-beige { background-color: var(--beige); }
+.bg-mint { background-color: var(--mint-light); }
+.bg-olive { background-color: var(--olive); }
+
+.border-olive { border: 1px solid var(--olive); }
+.border-mint { border: 1px solid var(--mint); }
+
+.btn-olive {
+  background-color: var(--olive);
+  color: #fff;
+  border-color: var(--olive-dark);
+}
+.btn-olive:hover { background-color: var(--olive-dark); color: #fff; }
+
+.btn-mint {
+  background-color: var(--mint);
+  color: #0f2910;
+  border-color: #7fb58e;
+}
+.btn-mint:hover { background-color: #8fc79e; color: #0f2910; }
+
+.table-success th { background-color: #d7eadc; color: #1f3b1f; }
+
+/* Map styling */
+#map {
+  border-radius: 0.375rem;
+}
+
+/* Image gallery styling */
+.card-img-top {
+  transition: transform 0.3s ease;
+}
+
+.card-img-top:hover {
+  transform: scale(1.05);
+}
+
+/* Comment cards */
+.border-mint {
+  border-left: 4px solid var(--mint) !important;
+}
+

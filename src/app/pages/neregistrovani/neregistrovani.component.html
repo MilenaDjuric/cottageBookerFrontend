@@ -1,0 +1,173 @@
+<div class="container-fluid neregistrovani-theme">
+  <!-- Header -->
+  <div class="row cottagebooker-header p-3 mb-4 rounded-3 shadow-sm">
+    <div class="col-12 text-center">
+      <h1 class="mb-1">CottageBooker - Dobrodošli u sistem rezervacije vikendica</h1>
+      <p class="mb-0">Pregledajte dostupne vikendice i statistike sistema</p>
+    </div>
+  </div>
+
+  <!-- Cottage Search and Display Section -->
+  <div class="row">
+    <div class="col-12">
+      <h2 class="text-center mb-4 text-olive">Pretraga vikendica</h2>
+      
+      <!-- Search Form -->
+      <div class="card mb-4 border-olive shadow-sm">
+        <div class="card-body bg-beige">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="searchNaziv" class="form-label">Naziv vikendice</label>
+              <input type="text" class="form-control" id="searchNaziv" 
+                     [(ngModel)]="searchNaziv" placeholder="Unesite naziv...">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="searchMesto" class="form-label">Mesto</label>
+              <input type="text" class="form-control" id="searchMesto" 
+                     [(ngModel)]="searchMesto" placeholder="Unesite mesto...">
+            </div>
+            <div class="col-md-4 mb-3 d-flex align-items-end">
+              <div class="btn-group w-100">
+                <button class="btn btn-olive" (click)="onSearch()" [disabled]="loading">
+                  <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                  Pretraži
+                </button>
+                <button class="btn btn-mint" (click)="clearSearch()">Obriši</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger text-center">
+        {{errorMessage}}
+      </div>
+
+      <!-- Cottages Table -->
+      <div class="card border-olive">
+        <div class="card-body bg-beige">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-success table-olive">
+                <tr>
+                  <th (click)="onSort('naziv')" style="cursor: pointer;">
+                    Naziv {{getSortIcon('naziv')}}
+                  </th>
+                  <th (click)="onSort('mesto')" style="cursor: pointer;">
+                    Mesto {{getSortIcon('mesto')}}
+                  </th>
+                  <th>Usluge</th>
+                  <th>Telefon</th>
+                  <th>Prosečna ocena</th>
+                  <th>Broj ocena</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cottage of cottages">
+                  <td>
+                    <a href="#" (click)="viewCottageDetails(cottage.id); $event.preventDefault()" 
+                       class="text-olive fw-bold">
+                      {{cottage.naziv}}
+                    </a>
+                  </td>
+                  <td>{{cottage.mesto}}</td>
+                  <td>{{cottage.usluge}}</td>
+                  <td>{{cottage.telefon}}</td>
+                  <td>{{cottage.prosecnaOcena | number:'1.2-2'}}</td>
+                  <td>{{cottage.brojOcena}}</td>
+                </tr>
+                <tr *ngIf="cottages.length === 0 && !loading">
+                  <td colspan="6" class="text-center text-muted">
+                    Nema rezultata pretrage
+                  </td>
+                </tr>
+                <tr *ngIf="loading">
+                  <td colspan="6" class="text-center">
+                    <div class="spinner-border" role="status">
+                      <span class="visually-hidden">Učitavanje...</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Section (now smaller and below search) -->
+  <div class="row mt-5 mb-3">
+    <div class="col-12">
+      <h3 class="text-center mb-3 text-olive">Statistike sistema</h3>
+      <div class="row g-3 small-stats">
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="card stat-card bg-mint text-olive border-olive">
+            <div class="card-body text-center py-3">
+              <div class="stat-value">{{statistics.totalCottages}}</div>
+              <div class="stat-label">Ukupno vikendica</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="card stat-card bg-beige text-olive border-olive">
+            <div class="card-body text-center py-3">
+              <div class="stat-value">{{statistics.totalOwners}}</div>
+              <div class="stat-label">Vlasnika</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="card stat-card bg-olive text-beige border-olive">
+            <div class="card-body text-center py-3">
+              <div class="stat-value">{{statistics.totalTourists}}</div>
+              <div class="stat-label">Turista</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="card stat-card bg-mint text-olive border-olive">
+            <div class="card-body text-center py-3">
+              <div class="stat-value">{{statistics.reservationsLast24Hours}}</div>
+              <div class="stat-label">24h rezerv.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="card stat-card bg-beige text-olive border-olive">
+            <div class="card-body text-center py-3">
+              <div class="stat-value">{{statistics.reservationsLast7Days}}</div>
+              <div class="stat-label">7d rezerv.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="card stat-card bg-olive text-beige border-olive">
+            <div class="card-body text-center py-3">
+              <div class="stat-value">{{statistics.reservationsLast30Days}}</div>
+              <div class="stat-label">30d rezerv.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login/Register Links -->
+  <div class="row mt-4">
+    <div class="col-12 text-center">
+      <p class="mb-3">Da biste rezervisali vikendicu, potrebno je da se registrujete ili prijavite:</p>
+      <div class="btn-group">
+        <a routerLink="/login" class="btn btn-olive">Prijavite se</a>
+        <a routerLink="/register" class="btn btn-mint">Registrujte se</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="cottagebooker-footer">
+  <div class="container">
+    <p class="mb-0">&copy; 2025 CottageBooker. All rights reserved.</p>
+  </div>
+</footer>

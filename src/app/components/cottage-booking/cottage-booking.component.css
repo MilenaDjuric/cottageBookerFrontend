@@ -1,0 +1,173 @@
+.booking-container {
+  --olive: #556b2f;
+  --olive-dark: #3e4e22;
+  --mint: #98c9a3;
+  --mint-light: #bfe3c8;
+  --beige: #f2e9e1;
+  --beige-200: #efe6dd;
+  --forest: #2f4f4f;
+}
+
+.bg-beige { background-color: var(--beige); }
+.bg-olive { background-color: var(--olive); }
+.text-olive { color: var(--olive); }
+.border-olive { border-color: var(--olive); }
+
+.btn-olive {
+  background-color: var(--olive);
+  color: #fff;
+  border-color: var(--olive-dark);
+}
+.btn-olive:hover { 
+  background-color: var(--olive-dark); 
+  color: #fff; 
+}
+
+.btn-outline-olive {
+  color: var(--olive);
+  border-color: var(--olive);
+}
+.btn-outline-olive:hover {
+  background-color: var(--olive);
+  color: #fff;
+}
+
+/* Step Indicator */
+.booking-steps {
+  margin-bottom: 2rem;
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.step.active .step-number {
+  background-color: var(--olive);
+  color: #fff;
+}
+
+.step.completed .step-number {
+  background-color: var(--mint);
+  color: var(--olive);
+}
+
+.step-label {
+  font-size: 0.875rem;
+  color: #6c757d;
+  text-align: center;
+}
+
+.step.active .step-label {
+  color: var(--olive);
+  font-weight: 600;
+}
+
+.step-line {
+  height: 2px;
+  background-color: #e9ecef;
+  flex: 1;
+  margin: 0 1rem;
+  margin-top: -20px;
+  position: relative;
+  z-index: 1;
+}
+
+.step-line.completed {
+  background-color: var(--mint);
+}
+
+/* Form Styling */
+.form-label {
+  color: var(--olive);
+  margin-bottom: 0.5rem;
+}
+
+.form-control {
+  border-color: #ced4da;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+  border-color: var(--olive);
+  box-shadow: 0 0 0 0.2rem rgba(85, 107, 47, 0.25);
+}
+
+/* Price Preview */
+.price-preview {
+  background-color: var(--beige-200) !important;
+  border: 1px solid var(--mint);
+}
+
+.booking-summary {
+  background-color: var(--beige-200) !important;
+  border: 1px solid var(--mint);
+}
+
+/* Navigation */
+.booking-navigation {
+  padding-top: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .step-indicator {
+    flex-direction: column;
+  }
+  
+  .step-line {
+    width: 2px;
+    height: 40px;
+    margin: 0.5rem 0;
+    margin-left: -20px;
+  }
+  
+  .step {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Loading State */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Alert Styling */
+.alert-danger {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+
+.alert-success {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  color: #155724;
+}
+
